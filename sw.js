@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone, so it opens without internet.
-const NAME = "life-os-test-5c78488e07", FILES = ["./", "manifest.webmanifest", "atkinson.woff2", "vt323.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
+const NAME = "life-os-test-bb5bd0684c", FILES = ["./", "manifest.webmanifest", "atkinson.woff2", "vt323.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("life-os-test-") && k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
 addEventListener("fetch", e => {

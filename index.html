@@ -169,7 +169,9 @@ const TEST = (() => {
     "Daily log": [["Date", "Done", "Skipped or moved", "Added", "Mental load (1-5)", "Win", "Notes"], [full(-1), "Walk, soup, one sketch", "Laundry moved", "", "", "The soup turned out well", ""], [full(0), "", "", "", "", "", "Morning energy: 4"]],
     "How it works": [["Tab", "Who writes it, and when"], ["Tasks", "In this test, only you."], ["Daily log", "Made-up days, to show how it looks."]],
     "Duet rules": [["", "", "", "", "Update waiting?"], ["", "", "", "", "No"]] });
-  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const held = {}; // Used only when this browser won't save anything
+  const read = k => { if (held[k]) return JSON.parse(held[k]); try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const save = (k, v) => { const text = JSON.stringify(v); try { localStorage.setItem(k, text); delete held[k]; } catch { held[k] = text; const n = document.getElementById("test-net"); if (n) { n.textContent = "Can't save on this phone"; n.className = "off"; } } };
   const board = () => { let b = read(KEY); if (!b) { b = seed(); save(KEY, b); } return b; };
   const spot = range => { const m = range.replace(/'/g, "").match(/^(.+)!([A-Z])(\d+)(?::([A-Z])(\d+))?$/), col = c => c.charCodeAt(0) - 65; return { tab: m[1], c: col(m[2]), r: m[3] - 1, c2: col(m[4] ?? m[2]), r2: (m[5] ?? m[3]) - 1 }; };
   const mcp = { async callTool(_, tool, { range, values }) {
